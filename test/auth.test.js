@@ -2,7 +2,11 @@
 
 const assert = require('node:assert/strict');
 const { test, before, after } = require('node:test');
-const { startApp, PASSWORD } = require('./helper');
+const { createHash } = require('node:crypto');
+const { deleteExpiredSessions } = require('../lib/session');
+const { startApp, form, PASSWORD } = require('./helper');
+
+const hash = (text) => createHash('sha256').update(text).digest('hex');
 
 let app;
 before(async () => { app = await startApp(); });
@@ -13,10 +17,14 @@ test('protected pages lead to the login and back', async () => {
     for (const url of ['/dish', '/myDishes', '/user/remi', '/admin', '/admin/categories', '/settings']) {
         const response = await client.get(url);
         assert.equal(response.status, 302, url);
-        assert.equal(response.location, '/login', url);
+        assert.equal(response.location, '/login?next=' + encodeURIComponent(url), url);
     }
-    assert.equal((await client.login('remi')).location, '/settings');
+    const login = (next) => client.post('/login?next=' + encodeURIComponent(next), {username: 'remi', password: PASSWORD});
+    assert.equal((await login('/browse?search=a&page=2')).location, '/browse?search=a&page=2');
     assert.equal((await client.get('/settings')).status, 200);
+    for (const target of ['https://example.com', '//example.com', '/\\example.com', '/.//example.com', 'javascript:alert(1)']) {
+        assert.equal((await login(target)).location, '/', target);
+    }
 });
 
 test('writing requests without login are rejected', async () => {
@@ -34,13 +42,108 @@ test('wrong credentials are rejected with the same message', async () => {
     }
 });
 
-test('the session cookie is protected and renewed on login', async () => {
+test('every login creates a new persistent and protected session cookie', async () => {
     const client = app.client();
-    await client.get('/settings');
+    const first = await client.login('remi');
     const before = client.cookie;
-    const response = await client.login('remi');
+    await client.login('remi');
     assert.notEqual(client.cookie, before);
-    assert.match(response.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/);
+
+    const cookie = first.headers.get('set-cookie');
+    assert.match(cookie, /^ezcooking=.*Path=\/.*HttpOnly; SameSite=Lax/);
+    const days = (new Date(cookie.match(/Expires=([^;]+)/)[1]) - Date.now()) / 86400000;
+    assert.ok(days > 179 && days <= 180, String(days));
+});
+
+test('via https a separate secure cookie is used', async () => {
+    const client = app.client();
+    const response = await client.request('POST', '/login', {username: 'remi', password: PASSWORD}, {'X-Forwarded-Proto': 'https'});
+    assert.match(response.headers.get('set-cookie'), /^__Host-ezcooking=.*Secure/);
+    assert.equal((await client.request('GET', '/settings', undefined, {'X-Forwarded-Proto': 'https'})).status, 200);
+});
+
+test('sessions survive a restart of the app', async () => {
+    const client = await app.login('remi');
+    const restarted = await app.restart();
+    try {
+        client.url = restarted.url;
+        assert.equal((await client.get('/settings')).status, 200);
+    } finally {
+        await restarted.stop();
+    }
+});
+
+test('guests do not get a session', async () => {
+    const count = async () => (await app.query('SELECT COUNT(*) AS c FROM session'))[0].c;
+    const before = await count();
+    const guest = app.client();
+    for (const url of ['/', '/login', '/settings', '/nope']) {
+        assert.equal((await guest.get(url)).headers.get('set-cookie'), null, url);
+    }
+    await guest.login('remi', 'wrong');
+    assert.equal(await count(), before);
+});
+
+test('the database does not contain the session id', async () => {
+    const client = await app.login('remi');
+    const sid = decodeURIComponent(client.cookie.split('=')[1]).slice(2).split('.')[0];
+    const rows = await app.query('SELECT * FROM session');
+    assert.ok(!JSON.stringify(rows).includes(sid));
+    assert.ok(rows.some((row) => row.id_hash === hash(sid)));
+});
+
+test('sessions in use are extended once a day', async () => {
+    const client = await app.login('remi');
+    const id = hash(decodeURIComponent(client.cookie.split('=')[1]).slice(2).split('.')[0]);
+    const read = async () => (await app.query('SELECT data, expires_at FROM session WHERE id_hash = ?', [id]))[0];
+    const age = async (days) => {
+        const data = JSON.parse((await read()).data);
+        data.renewedAt = Date.now() - days * 86400000;
+        await app.query('UPDATE session SET data = ?, expires_at = ? WHERE id_hash = ?', [JSON.stringify(data), Date.now() + 1000000, id]);
+    };
+
+    await age(0.5);
+    const before = (await read()).expires_at;
+    assert.equal((await client.get('/')).headers.get('set-cookie'), null);
+    assert.equal((await read()).expires_at, before);
+
+    await age(2);
+    assert.match((await client.get('/')).headers.get('set-cookie'), /Expires=/);
+    assert.ok((await read()).expires_at > Date.now() + 179 * 86400000);
+});
+
+test('expired sessions are ignored and cleaned up', async () => {
+    const client = await app.login('remi');
+    await app.query('UPDATE session SET expires_at = ?', [Date.now() - 1000]);
+    assert.equal((await client.get('/settings')).status, 302);
+    const valid = await app.login('remi');
+    await deleteExpiredSessions(app.dbHandler.query);
+    assert.equal((await app.query('SELECT COUNT(*) AS c FROM session'))[0].c, 1);
+    assert.equal((await valid.get('/settings')).status, 200);
+});
+
+test('a running request cannot bring back a session after logout', async (t) => {
+    const client = await app.login('admin');
+    const cookie = client.cookie;
+    // the request is stopped after its session has been loaded
+    const original = app.dbHandler.categoryHandler.isCategoryNameTaken;
+    let reached;
+    let proceed;
+    const isReached = new Promise((resolve) => { reached = resolve; });
+    const canProceed = new Promise((resolve) => { proceed = resolve; });
+    t.mock.method(app.dbHandler.categoryHandler, 'isCategoryNameTaken', async (...args) => {
+        reached();
+        await canProceed;
+        return original(...args);
+    });
+    const running = client.post('/admin/categories', form({name: 'Langsam'}));
+    await isReached;
+    await client.post('/logout');
+    proceed();
+    assert.equal((await running).status, 302);
+
+    client.cookie = cookie;
+    assert.equal((await client.get('/settings')).status, 302);
 });
 
 test('logout ends the session', async () => {

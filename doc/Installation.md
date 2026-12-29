@@ -17,7 +17,7 @@ npm install
 ```bash
 cp config.json.sample config.json
 ```
-- Create the tables, existing tables and data are kept
+- Create the tables, existing tables and data are kept. This also happens on every start of the app.
 ```bash
 npm run db:migrate
 ```
@@ -42,7 +42,17 @@ Users are stored in the table `user` of the application database. Passwords are 
 - `npm run user:create -- <username>` resets the password if the user already exists.
 - Recipes belong to the user whose username equals `dish.creator`. Create a user with the same name to
   give access to existing recipes.
-- Sessions are kept in memory, so users have to log in again after a restart.
+
+## Sessions
+Sessions are stored in the table `session`, so users stay logged in after a restart.
+
+- A device is logged out after 180 days without use, set `env.sessionTtlDays` to change this. Every use
+  extends the period, at most once a day.
+- Only the hash of the session id is stored. Changing `sessionSecret` logs out all devices.
+- Changing or resetting a password logs out all other devices of the user.
+- Guests do not get a session. Expired sessions are deleted every 15 minutes.
+- http and https use separate cookies. A reverse proxy has to run on the same computer and send
+  `X-Forwarded-Proto`, otherwise the cookie is not marked as secure.
 
 ## Images
 Uploaded images of recipes and categories are stored in `public/uploads/` (setting `env.uploadDir`). They are

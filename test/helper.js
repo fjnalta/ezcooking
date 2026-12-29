@@ -19,7 +19,7 @@ if (!database.host || !/test/.test(database.database)) {
 }
 
 const PASSWORD = 'correct horse 42';
-const TABLES = ['dish_ingredients', 'dish_category', 'dish', 'ingredient', 'category_subcategory', 'category_category', 'category_unit', 'user'];
+const TABLES = ['session', 'dish_ingredients', 'dish_category', 'dish', 'ingredient', 'category_subcategory', 'category_category', 'category_unit', 'user'];
 
 // smallest valid images
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -38,6 +38,22 @@ const connect = async () => {
     }
 };
 
+const listen = async (config) => {
+    const { app, dbHandler } = createApp(config);
+    const server = await new Promise((resolve) => {
+        const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    return {
+        url: 'http://127.0.0.1:' + server.address().port,
+        dbHandler: dbHandler,
+        stop: async () => {
+            server.closeAllConnections();
+            await new Promise((resolve) => server.close(resolve));
+            await dbHandler.close();
+        }
+    };
+};
+
 /**
  * Starts the app on a random port with an empty database and an own upload directory
  */
@@ -48,16 +64,12 @@ const startApp = async () => {
     await migrate(database);
 
     const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ezcooking-test-'));
-    const { app, dbHandler } = createApp({
+    const config = {
         env: {sessionSecret: 'test-secret', uploadDir: uploadDir},
         mysql: database,
         runtime: {about: {name: 'Test', town: 'Landau', postalCode: 76829, country: 'Germany', homepage: 'ezlife.eu'}}
-    });
-    const server = await new Promise((resolve) => {
-        const s = app.listen(0, '127.0.0.1', () => resolve(s));
-    });
-    const url = 'http://127.0.0.1:' + server.address().port;
-    const query = async (sql, values) => (await dbHandler.pool.query(sql, values))[0];
+    };
+    const { url, dbHandler, stop } = await listen(config);
 
     await dbHandler.userHandler.createUser({username: 'admin', password: PASSWORD, role: 'admin'});
     await dbHandler.userHandler.createUser({username: 'remi', password: PASSWORD, role: 'user'});
@@ -65,7 +77,10 @@ const startApp = async () => {
     const subCategory = await dbHandler.categoryHandler.createSubCategory(category, 'Eintopf', 'eintopf.jpg');
 
     return {
-        url, uploadDir, query, dbHandler, category, subCategory,
+        url, uploadDir, dbHandler, category, subCategory,
+        query: dbHandler.query,
+        /** Second instance with the same data, like after a restart */
+        restart: () => listen(config),
         client: () => new Client(url),
         login: async (username) => {
             const client = new Client(url);
@@ -73,9 +88,7 @@ const startApp = async () => {
             return client;
         },
         stop: async () => {
-            server.closeAllConnections();
-            await new Promise((resolve) => server.close(resolve));
-            await dbHandler.close();
+            await stop();
             fs.rmSync(uploadDir, {recursive: true});
         }
     };

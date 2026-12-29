@@ -31,7 +31,7 @@ npm install
 ```bash
 cp config.json.sample config.json
 ```
-- Create the tables, existing tables and data are kept
+- Create the tables, existing tables and data are kept. This also happens on every start of the app.
 ```bash
 npm run db:migrate
 ```

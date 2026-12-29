@@ -2,7 +2,7 @@
 <div class="form-page stack">
     <h1>Anmelden</h1>
     <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
-    <form class="stack" action="/login" method="post">
+    <form class="stack" action="/login?next=<%= encodeURIComponent(next) %>" method="post">
         <div class="field">
             <label for="username">Benutzername</label>
             <input type="text" id="username" name="username" value="<%= username %>" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>

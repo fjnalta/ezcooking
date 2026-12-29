@@ -88,6 +88,19 @@ CREATE TABLE IF NOT EXISTS `user` (
   UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Sessions of logged in users, see lib/session.js. id_hash is the SHA-256 of the session id.
+CREATE TABLE IF NOT EXISTS `session` (
+  `id_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `user_id` int DEFAULT NULL,
+  `data` text NOT NULL,
+  `creation_date` bigint NOT NULL,
+  `expires_at` bigint NOT NULL,
+  PRIMARY KEY (`id_hash`),
+  KEY `user_id` (`user_id`),
+  KEY `expires_at` (`expires_at`),
+  CONSTRAINT `session_user_fk` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Units are only added to an empty table
 INSERT INTO `category_unit` (`name`, `short_name`)
 SELECT * FROM (
