@@ -16,6 +16,12 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(express.static(path.join(__dirname, config.env.webContentDir)));
 
+// uploads are not part of the repository, show a placeholder for missing images
+app.use('/uploads', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.sendFile(path.join(__dirname, config.env.webContentDir, 'uploads/no_image'), {cacheControl: false});
+});
+
 // Use EJS as View Engine
 app.set('view engine','ejs');
 app.set('views',path.join(__dirname, 'views'));

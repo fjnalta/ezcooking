@@ -5,31 +5,42 @@
 
 ## Installation
 ### Prerequisites
-- nodejs v13.5.0
+- nodejs >= 18
 - npm
 - mysql-server
 
 ### Dev-Preparation
 - Clone git repository
 ```bash
-git clone https://gitlab.ezlife.eu/ajo/ezcooking.git
+git clone https://github.com/fjnalta/ezcooking.git
 ```
-- Initialize npm modules
+- Install npm modules
 ```bash
-npm install --save
+npm install
 ```
-
+- Create the configuration and set the database credentials and a random `sessionSecret`
+```bash
+cp config.json.sample config.json
+```
+- Create the user table in the existing database
+```bash
+npm run db:migrate
+```
+- Create the first admin, the generated password is printed
+```bash
+npm run user:create -- <username> --admin
+```
 - Start node server
 ```bash
-node app.js
+npm start
 ```
 - Access Webapp
 ```bash
-https://localhost:3000
+http://localhost:3000
 ```
 
 ## Documentation
-- [Installation](https://gitlab.ezlife.eu/ajo/ezcooking/blob/master/doc/Installation.md)
-- [Routes](https://gitlab.ezlife.eu/ajo/ezcooking/blob/master/doc/Routes.md)
+- [Installation](doc/Installation.md)
+- [Routes](doc/Routes.md)
 
 ## About
