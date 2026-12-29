@@ -3,6 +3,7 @@
 // Creates a user or resets the password of an existing one, a random password is printed:
 // npm run user:create -- <username> [--admin]
 const crypto = require('crypto');
+const config = require('../config');
 const DbHandler = require('../lib/dbHandler');
 const { isValidUsername } = require('../lib/validation');
 
@@ -15,7 +16,7 @@ const { isValidUsername } = require('../lib/validation');
         throw new Error('Usage: npm run user:create -- <username> [--admin]');
     }
 
-    const dbHandler = new DbHandler();
+    const dbHandler = new DbHandler(config.mysql);
     try {
         const password = crypto.randomBytes(12).toString('base64url');
         const user = await dbHandler.userHandler.getUserByName(username);

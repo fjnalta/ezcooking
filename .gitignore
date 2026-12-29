@@ -2,7 +2,5 @@ node_modules/
 package-lock.json
 .idea
 public/uploads/
-.sass-cache
 config.json
-public/search.json
 .DS_Store

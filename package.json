@@ -1,40 +1,37 @@
 {
   "name": "ezcooking",
-  "version": "0.0.1",
-  "description": "",
+  "version": "1.0.0",
+  "description": "Recipe collection with user accounts, installable on the home screen",
   "main": "app.js",
+  "private": true,
   "scripts": {
     "start": "node app.js",
     "db:migrate": "node scripts/migrate.js",
-    "user:create": "node scripts/createUser.js"
+    "user:create": "node scripts/createUser.js",
+    "test": "sh scripts/test-db.sh node --test --test-concurrency=1 \"test/*.test.js\"",
+    "test:e2e": "sh scripts/test-db.sh node --test --test-concurrency=1 \"test/e2e/*.test.js\""
   },
   "repository": {
     "type": "git",
-    "url": "https://gitlab.ezlife.eu/ajo/ezcooking.git"
+    "url": "git+https://github.com/fjnalta/ezcooking.git"
   },
   "author": "Philipp Minges",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
   "dependencies": {
-    "ajv": "^6.12.6",
-    "body-parser": "^1.19.0",
-    "bootstrap": "^4.6.0",
-    "bootstrap-select": "^1.13.18",
-    "ejs": "^3.1.6",
-    "express": "^4.17.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "express-session": "^1.17.1",
-    "express-validator": "^6.9.2",
-    "jquery": "^3.5.1",
-    "jsgrid": "^1.5.3",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
     "multer": "^2.5.0",
     "mysql2": "^3.27.0",
-    "popper.js": "^1.14.7",
-    "request": "^2.88.0",
-    "summernote": "0.8.18",
-    "tether": "^1.4.7",
-    "typeahead.js": "^0.11.1"
+    "sanitize-html": "^2.19.0",
+    "trix": "^2.1.21"
   },
-  "engines": {
-    "node": ">=18"
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
   }
 }
