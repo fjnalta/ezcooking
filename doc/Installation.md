@@ -1,10 +1,10 @@
 # Installation
 ## Prerequisites
-- nodejs >= 18
+- nodejs >= 22.12
 - npm
 - mysql-server
 
-## Dev-Preparation
+## Setup
 - Clone git repository
 ```bash
 git clone https://github.com/fjnalta/ezcooking.git
@@ -17,7 +17,7 @@ npm install
 ```bash
 cp config.json.sample config.json
 ```
-- Create the user table in the existing database
+- Create the tables, existing tables and data are kept
 ```bash
 npm run db:migrate
 ```
@@ -37,13 +37,30 @@ http://localhost:3000
 ## User management
 Users are stored in the table `user` of the application database. Passwords are hashed with scrypt.
 
-- Admins create, delete and change users in the admin menu (`/admin`). There is no self-registration.
+- Admins create, delete and change users in the administration (`/admin`). There is no self-registration.
 - Users change their own password in the settings (`/settings`).
 - `npm run user:create -- <username>` resets the password if the user already exists.
 - Recipes belong to the user whose username equals `dish.creator`. Create a user with the same name to
   give access to existing recipes.
 - Sessions are kept in memory, so users have to log in again after a restart.
 
-## Uploaded images
-Recipe images are stored in `public/uploads/` and are not part of the repository or the database dump.
-Copy them from a backup, otherwise a placeholder is shown.
+## Images
+Uploaded images of recipes and categories are stored in `public/uploads/` (setting `env.uploadDir`). They are
+neither part of the repository nor of a database dump, so include the directory in backups. A placeholder is
+shown for missing images.
+
+## Home screen of the iPhone
+1. Open the app in Safari and tap the share symbol.
+2. Select "Zum Home-Bildschirm".
+3. Open ezCooking from the home screen and log in once, as the app does not share the login with Safari.
+
+The iPhone has to reach the server, `localhost` only works on the computer itself. In the local network use
+`http://<name or ip of the computer>:3000`. Android only offers the installation via HTTPS.
+
+The icons are generated from `public/img/logo.svg` with `node scripts/makeIcons.js`.
+
+## Security
+- The instructions of recipes are HTML. `lib/recipeHtml.js` only lets harmless formatting through, both when
+  storing and when showing a recipe.
+- The content security policy in `lib/app.js` only allows scripts of the app itself.
+- Uploads are checked by content and have to be JPEG, PNG, GIF or WebP.
