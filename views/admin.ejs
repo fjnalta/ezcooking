@@ -2,7 +2,7 @@
 <%- include ('partials/header.ejs') %>
 
 <!-- Include additional scripts -->
-<script src="js/admin/adminMenu.js"></script>
+<script src="/js/admin/adminMenu.js"></script>
 
 <!-- heading -->
 <div class="container">
@@ -19,6 +19,8 @@
         <div class="col">
             <br>
             <h2 class="text-responsive">Benutzer</h2>
+            <%- include ('partials/message.ejs') %>
+            <%- include ('partials/admin/users.ejs') %>
         </div>
     </div>
 </div>

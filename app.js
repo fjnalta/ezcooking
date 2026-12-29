@@ -1,7 +1,5 @@
 const express = require('express');
 const session = require('express-session');
-const memoryStore = new session.MemoryStore();
-const Keycloak = require('keycloak-connect');
 
 const bodyParser = require('body-parser');
 const path = require('path');
@@ -10,25 +8,8 @@ const config = require('./config');
 
 const router = require('./lib/router');
 
-// setup keycloak
-const keycloak = new Keycloak({store: memoryStore}, config.env.keycloak);
-
-// setup keycloak middleware
-const keycloakMiddleware = new (require('./lib/middleware/keycloakMiddleware'))();
-
 // reference express app
 const app = express();
-
-// setup express session
-app.use(session({
-    secret: config.env.sessionSecret,
-    resave: false,
-    saveUninitialized: true,
-    store: memoryStore
-}));
-
-// setup keycloak middleware
-app.use(keycloak.middleware());
 
 // configure webserver
 app.use(bodyParser.json());
@@ -45,12 +26,20 @@ app.set('trust proxy', '127.0.0.1');
 // setup static path
 app.use('/node_modules', express.static('node_modules'));
 
-// setup keycloak protected url's
-app.use('/settings', keycloak.protect());
-app.use('/myDishes', keycloak.protect());
-
-// setup keycloak to always check for session
-app.use(keycloakMiddleware.checkLogin);
+// setup express session
+app.use(session({
+    secret: config.env.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        // blocks cross-site POST and DELETE requests
+        sameSite: 'lax',
+        // only send the cookie via https, if the login happened via https
+        secure: 'auto',
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    }
+}));
 
 // setup public router
 app.use('/', router);

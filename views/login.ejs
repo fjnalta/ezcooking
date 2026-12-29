@@ -1,0 +1,31 @@
+<!-- include static header -->
+<%- include ('partials/header.ejs') %>
+
+<!-- login form -->
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h1 class="text-center text-responsive">Login</h1>
+            <br>
+            <%- include ('partials/message.ejs', { message : { error : error } }) %>
+            <form action="/login" method="post">
+                <div class="form-group">
+                    <label for="username">Benutzername</label>
+                    <input type="text" class="form-control" id="username" name="username"
+                           autocomplete="username" autocapitalize="none" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Passwort</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Anmelden</button>
+            </form>
+            <br>
+        </div>
+    </div>
+</div>
+
+<!-- include footer -->
+<%- include ('partials/bottom.ejs') %>
+<%- include ('partials/footer.ejs') %>

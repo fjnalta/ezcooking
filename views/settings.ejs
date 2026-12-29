@@ -34,7 +34,7 @@
             <h2 class="text-responsive">Persönliche Daten</h2>
             <div class="row">
                 <div class="col-10">
-                    <p>Benutzername: <%= session.preferred_username %></p>
+                    <p>Benutzername: <%= session.username %></p>
                     <p>Vorname: <%= session.given_name %></p>
                     <p>Nachname: <%= session.family_name %></p>
                     <p>Email: <%= session.email %></p>
@@ -51,7 +51,25 @@
             <h2 class="text-responsive">Passwort</h2>
             <div class="row">
                 <div class="col-10">
-                    <p>Passwort ändern</p>
+                    <%- include ('partials/message.ejs') %>
+                    <form action="/settings/password" method="post">
+                        <div class="form-group">
+                            <label for="currentPassword">Aktuelles Passwort</label>
+                            <input type="password" class="form-control" id="currentPassword" name="currentPassword"
+                                   autocomplete="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">Neues Passwort (mindestens 8 Zeichen)</label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword"
+                                   autocomplete="new-password" minlength="8" maxlength="128" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Neues Passwort wiederholen</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword"
+                                   autocomplete="new-password" minlength="8" maxlength="128" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Passwort ändern</button>
+                    </form>
                 </div>
             </div>
         </div>
