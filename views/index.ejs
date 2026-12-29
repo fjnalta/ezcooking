@@ -1,0 +1,8 @@
+<%- include('partials/header', {title: undefined}) %>
+<%- include('partials/search', {search: ''}) %>
+<div class="page-head">
+    <h1>Neue Rezepte</h1>
+    <a class="button" href="/browse">Alle Rezepte</a>
+</div>
+<%- include('partials/dish-cards', {dishes}) %>
+<%- include('partials/footer') %>

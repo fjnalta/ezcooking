@@ -1,0 +1,42 @@
+<%- include('../partials/header', {title: 'Neues Konto'}) %>
+<div class="form-page">
+    <div class="page-head">
+        <div class="title">
+            <a class="icon-button" href="/admin" aria-label="Zurück"><%- icon('back') %></a>
+            <h1>Neues Konto</h1>
+        </div>
+    </div>
+    <form class="card padded stack" action="/admin/users" method="post">
+        <div class="field">
+            <label for="username">Benutzername</label>
+            <input type="text" id="username" name="username" minlength="2" maxlength="30" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="username-hint">
+            <p class="hint" id="username-hint">Rezepte, deren Autor so heißt, gehören danach diesem Konto.</p>
+        </div>
+        <div class="field">
+            <label for="password">Passwort</label>
+            <input type="password" id="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required aria-describedby="password-hint">
+            <p class="hint" id="password-hint">Mindestens 8 Zeichen.</p>
+        </div>
+        <div class="field">
+            <label for="role">Berechtigung</label>
+            <select id="role" name="role">
+                <option value="user">Benutzer</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="givenName">Vorname (optional)</label>
+            <input type="text" id="givenName" name="givenName" maxlength="255" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="familyName">Nachname (optional)</label>
+            <input type="text" id="familyName" name="familyName" maxlength="255" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="email">E-Mail (optional)</label>
+            <input type="email" id="email" name="email" maxlength="255" autocomplete="off">
+        </div>
+        <button type="submit" class="button primary wide">Konto anlegen</button>
+    </form>
+</div>
+<%- include('../partials/footer') %>

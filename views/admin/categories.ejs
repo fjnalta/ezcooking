@@ -1,0 +1,21 @@
+<%- include('../partials/header', {title: 'Kategorien verwalten'}) %>
+<div class="narrow">
+    <div class="page-head">
+        <h1>Verwaltung</h1>
+        <a class="button primary" href="/admin/categories/new"><%- icon('plus') %>Neue Kategorie</a>
+    </div>
+    <%- include('tabs', {tab: 'categories'}) %>
+    <ul class="card rows">
+        <% for (const category of categories) { %>
+            <li>
+                <img class="thumb" src="<%= categoryImage(category.image_name, 'categories') %>" alt="" loading="lazy">
+                <a class="row-main" href="/admin/categories/<%= category.id %>">
+                    <b><%= category.name %></b>
+                    <span class="soft small"><%= category.subCategories %> <%= category.subCategories === 1 ? 'Unterkategorie' : 'Unterkategorien' %> · <%= category.dishes %> <%= category.dishes === 1 ? 'Rezept' : 'Rezepte' %></span>
+                </a>
+                <%- icon('forward') %>
+            </li>
+        <% } %>
+    </ul>
+</div>
+<%- include('../partials/footer') %>

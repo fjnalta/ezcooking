@@ -1,0 +1,8 @@
+<form class="search-row" action="/browse" method="get" role="search">
+    <div class="search">
+        <%- icon('search') %>
+        <input type="search" id="search" name="search" value="<%= search %>" placeholder="Rezept oder Zutat suchen"
+               aria-label="Rezept oder Zutat suchen" maxlength="100" autocomplete="off" enterkeyhint="search">
+    </div>
+    <button type="submit" class="button">Suchen</button>
+</form>

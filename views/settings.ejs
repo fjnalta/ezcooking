@@ -1,0 +1,50 @@
+<%- include('partials/header', {title: 'Einstellungen'}) %>
+<div class="form-page">
+    <div class="page-head"><h1>Einstellungen</h1></div>
+    <div class="stack">
+        <section class="card padded stack">
+            <div>
+                <p>Angemeldet als <b><%= user.username %></b><% if (user.isAdmin) { %> <span class="tag">Admin</span><% } %></p>
+                <% const name = [user.given_name, user.family_name].filter(Boolean).join(' '); %>
+                <% if (name || user.email) { %><p class="soft small"><%= [name, user.email].filter(Boolean).join(' · ') %></p><% } %>
+            </div>
+            <div class="actions">
+                <% if (user.isAdmin) { %><a class="button" href="/admin"><%- icon('shield') %>Verwaltung</a><% } %>
+                <form action="/logout" method="post"><button type="submit" class="button"><%- icon('leave') %>Abmelden</button></form>
+            </div>
+        </section>
+
+        <!-- shown by public/js/main.js on iPhone and iPad -->
+        <section class="card padded stack" id="install-hint" hidden>
+            <h2>ezCooking als App</h2>
+            <ol class="steps">
+                <li>Tippe in Safari auf das Teilen-Symbol.</li>
+                <li>Wähle „Zum Home-Bildschirm“ und dann „Hinzufügen“.</li>
+                <li>Öffne ezCooking vom Home-Bildschirm und melde dich dort einmal an.</li>
+            </ol>
+        </section>
+
+        <section class="card padded stack">
+            <h2>Passwort ändern</h2>
+            <% if (error) { %><p class="form-error" role="alert"><%= error %></p><% } %>
+            <form class="stack" action="/settings/password" method="post">
+                <input type="text" name="username" value="<%= user.username %>" autocomplete="username" class="visually-hidden" tabindex="-1" aria-hidden="true" readonly>
+                <div class="field">
+                    <label for="currentPassword">Aktuelles Passwort</label>
+                    <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+                </div>
+                <div class="field">
+                    <label for="newPassword">Neues Passwort</label>
+                    <input type="password" id="newPassword" name="newPassword" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-hint">
+                    <p class="hint" id="password-hint">Mindestens 8 Zeichen.</p>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Neues Passwort wiederholen</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="128" required>
+                </div>
+                <div><button type="submit" class="button primary">Passwort ändern</button></div>
+            </form>
+        </section>
+    </div>
+</div>
+<%- include('partials/footer') %>

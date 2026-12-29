@@ -1,0 +1,16 @@
+<%- include('partials/header', {title: 'Kategorien'}) %>
+<div class="page-head"><h1>Kategorien</h1></div>
+<ul class="cards tiles">
+    <% for (const category of categories) { %>
+        <li>
+            <a class="card recipe-card" href="/category/<%= category.id %>">
+                <img src="<%= categoryImage(category.image_name, 'categories') %>" alt="" loading="lazy">
+                <div class="text">
+                    <h2><%= category.name %></h2>
+                    <span class="soft small"><%= category.dishes %> <%= category.dishes === 1 ? 'Rezept' : 'Rezepte' %></span>
+                </div>
+            </a>
+        </li>
+    <% } %>
+</ul>
+<%- include('partials/footer') %>

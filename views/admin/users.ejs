@@ -1,0 +1,23 @@
+<%- include('../partials/header', {title: 'Verwaltung'}) %>
+<div class="narrow">
+    <div class="page-head">
+        <h1>Verwaltung</h1>
+        <a class="button primary" href="/admin/users/new"><%- icon('plus') %>Neues Konto</a>
+    </div>
+    <%- include('tabs', {tab: 'users'}) %>
+    <ul class="card rows">
+        <% for (const account of users) { %>
+            <li>
+                <div class="row-main">
+                    <b><%= account.username %><%= account.id === user.id ? ' (du)' : '' %></b>
+                    <span class="soft small"><%= [[account.given_name, account.family_name].filter(Boolean).join(' '), account.email, account.dishes + (account.dishes === 1 ? ' Rezept' : ' Rezepte')].filter(Boolean).join(' · ') %></span>
+                </div>
+                <% if (account.role === 'admin') { %><span class="tag">Admin</span><% } %>
+                <% if (account.id !== user.id) { %>
+                    <a class="icon-button" href="/admin/users/<%= account.id %>" aria-label="<%= account.username %> verwalten"><%- icon('edit') %></a>
+                <% } %>
+            </li>
+        <% } %>
+    </ul>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,16 @@
+<%- include('partials/header', {title: 'Rezepte'}) %>
+<div class="page-head"><h1>Rezepte</h1></div>
+<%- include('partials/search', {search}) %>
+<div id="results" aria-live="polite">
+    <% if (result.total) { %>
+        <%- include('partials/dish-cards', {dishes: result.dishes}) %>
+        <%- include('partials/pagination', {result, url: '/browse?' + (search ? 'search=' + encodeURIComponent(search) + '&' : '') + 'page='}) %>
+    <% } else { %>
+        <div class="card empty">
+            <h2>Nichts gefunden</h2>
+            <p>Versuche es mit einem kürzeren Begriff oder einer Zutat.</p>
+        </div>
+    <% } %>
+</div>
+<script type="module" src="/js/search.js"></script>
+<%- include('partials/footer') %>

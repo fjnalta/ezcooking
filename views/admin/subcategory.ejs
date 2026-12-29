@@ -1,0 +1,26 @@
+<%- include('../partials/header', {title: subCategory ? subCategory.name : 'Neue Unterkategorie'}) %>
+<div class="narrow">
+    <div class="page-head">
+        <div class="title">
+            <a class="icon-button" href="/admin/categories/<%= category.id %>" aria-label="Zurück"><%- icon('back') %></a>
+            <div>
+                <h1><%= subCategory ? subCategory.name : 'Neue Unterkategorie' %></h1>
+                <p class="soft">in <%= category.name %></p>
+            </div>
+        </div>
+    </div>
+    <form class="card padded stack" action="<%= subCategory ? '/admin/subcategories/' + subCategory.id : '/admin/categories/' + category.id + '/subcategories' %>" method="post" enctype="multipart/form-data">
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" value="<%= subCategory ? subCategory.name : '' %>" maxlength="255" required>
+        </div>
+        <%- include('../partials/image-field', {image: categoryImage(subCategory && subCategory.image_name, 'subCategories')}) %>
+        <div><button type="submit" class="button primary">Speichern</button></div>
+    </form>
+    <% if (subCategory && !subCategory.dishes) { %>
+        <div class="section">
+            <%- include('../partials/delete-button', {action: '/admin/subcategories/' + subCategory.id + '/delete', title: 'Unterkategorie löschen?', text: '„' + subCategory.name + '“ wird endgültig gelöscht.', label: 'Unterkategorie löschen'}) %>
+        </div>
+    <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,28 @@
+<%- include('partials/header', {title: 'Meine Rezepte'}) %>
+<div class="narrow">
+    <div class="page-head">
+        <h1>Meine Rezepte</h1>
+        <a class="button primary" href="/dish"><%- icon('plus') %>Neues Rezept</a>
+    </div>
+    <% if (dishes.length) { %>
+        <ul class="card rows">
+            <% for (const dish of dishes) { %>
+                <li>
+                    <img class="thumb" src="<%= dishImage(dish.image_name) %>" alt="" loading="lazy">
+                    <a class="row-main" href="/dish/<%= dish.id %>">
+                        <b><%= dish.name %></b>
+                        <span class="soft small"><%= dish.duration %> min</span>
+                    </a>
+                    <a class="icon-button" href="/dish/<%= dish.id %>/edit" aria-label="<%= dish.name %> bearbeiten"><%- icon('edit') %></a>
+                    <%- include('partials/delete-button', {compact: true, action: '/dish/' + dish.id + '/delete', title: 'Rezept löschen?', text: '„' + dish.name + '“ wird endgültig gelöscht.', label: dish.name + ' löschen'}) %>
+                </li>
+            <% } %>
+        </ul>
+    <% } else { %>
+        <div class="card empty">
+            <h2>Noch keine eigenen Rezepte</h2>
+            <p>Lege dein erstes Rezept an.</p>
+        </div>
+    <% } %>
+</div>
+<%- include('partials/footer') %>

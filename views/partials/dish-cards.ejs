@@ -1,0 +1,14 @@
+<ul class="cards">
+    <% for (const dish of dishes) { %>
+        <li>
+            <a class="card recipe-card" href="/dish/<%= dish.id %>">
+                <img src="<%= dishImage(dish.image_name) %>" alt="" loading="lazy">
+                <div class="text">
+                    <h2><%= dish.name %></h2>
+                    <p class="description"><%= dish.short_description %></p>
+                    <span class="kind"><%- icon('clock') %><%= dish.duration %> min</span>
+                </div>
+            </a>
+        </li>
+    <% } %>
+</ul>

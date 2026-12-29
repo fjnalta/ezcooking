@@ -1,0 +1,8 @@
+<%# the confirmation dialog is added by public/js/main.js %>
+<form action="<%= action %>" method="post" data-confirm="<%= text %>" data-confirm-title="<%= title %>" data-confirm-label="Löschen">
+    <% if (locals.compact) { %>
+        <button type="submit" class="icon-button" aria-label="<%= label %>"><%- icon('trash') %></button>
+    <% } else { %>
+        <button type="submit" class="button danger"><%- icon('trash') %><%= label %></button>
+    <% } %>
+</form>

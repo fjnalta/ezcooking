@@ -1,0 +1,31 @@
+<%# shows a category or, if "current" is set, one of its subcategories %>
+<% const own = current || category; %>
+<% const base = '/category/' + category.id; %>
+<%- include('partials/header', {title: own.name}) %>
+<div class="page-head">
+    <div class="title">
+        <a class="icon-button" href="<%= current ? base : '/category' %>" aria-label="Zurück"><%- icon('back') %></a>
+        <h1><%= own.name %></h1>
+    </div>
+</div>
+<% if (own.image_name && own.image_name !== 'no_image') { %>
+    <img class="category-banner" src="<%= categoryImage(own.image_name, current ? 'subCategories' : 'categories') %>" alt="">
+<% } %>
+<% if (subCategories.length) { %>
+    <nav class="chips" aria-label="Unterkategorien">
+        <a href="<%= base %>"<%- current ? '' : ' aria-current="page"' %>>Alle</a>
+        <% for (const subCategory of subCategories) { %>
+            <a href="<%= base %>/sub/<%= subCategory.id %>"<%- current && current.id === subCategory.id ? ' aria-current="page"' : '' %>><%= subCategory.name %> <span class="soft small"><%= subCategory.dishes %></span></a>
+        <% } %>
+    </nav>
+<% } %>
+<% if (result.total) { %>
+    <%- include('partials/dish-cards', {dishes: result.dishes}) %>
+    <%- include('partials/pagination', {result, url: base + (current ? '/sub/' + current.id : '') + '?page='}) %>
+<% } else { %>
+    <div class="card empty">
+        <h2>Noch keine Rezepte</h2>
+        <p>In dieser Kategorie gibt es noch kein Rezept.</p>
+    </div>
+<% } %>
+<%- include('partials/footer') %>

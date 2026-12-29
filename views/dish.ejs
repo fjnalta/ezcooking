@@ -1,0 +1,57 @@
+<%- include('partials/header', {title: dish.name}) %>
+<article class="recipe">
+    <header>
+        <div class="title">
+            <a class="icon-button" href="/browse" data-back aria-label="Zurück"><%- icon('back') %></a>
+            <h1><%= dish.name %></h1>
+        </div>
+        <% if (dish.short_description.trim()) { %><p class="soft"><%= dish.short_description %></p><% } %>
+        <div class="recipe-meta">
+            <span class="kind"><%- icon('clock') %><%= dish.duration %> min</span>
+            <span class="kind"><%- icon('user') %><% if (user) { %><a href="/user/<%= encodeURIComponent(dish.creator) %>"><%= dish.creator %></a><% } else { %><%= dish.creator %><% } %></span>
+            <span class="kind"><%- icon('calendar') %><%= formatDate(dish.creation_date) %></span>
+        </div>
+        <div class="chips">
+            <% for (const category of dish.categories) { %>
+                <a href="/category/<%= category.category_id %>/sub/<%= category.subcategory_id %>"><%= category.name %>: <%= category.subname %></a>
+            <% } %>
+        </div>
+    </header>
+
+    <% if (dish.image_name && dish.image_name !== 'no_image') { %>
+        <img class="recipe-photo" src="<%= dishImage(dish.image_name) %>" alt="<%= dish.name %>">
+    <% } %>
+
+    <div class="recipe-body">
+        <section class="ingredients">
+            <h2>Zutaten</h2>
+            <ul class="card">
+                <% for (const ingredient of dish.ingredients) { %>
+                    <li>
+                        <span class="amount"><%= ingredient.count %> <abbr title="<%= ingredient.unit_name %>"><%= ingredient.short_name %></abbr></span>
+                        <span class="name"><%= ingredient.name %></span>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+        <section>
+            <h2>Zubereitung</h2>
+            <!-- sanitized by lib/recipeHtml.js -->
+            <div class="prose"><%- dish.preparation %></div>
+        </section>
+    </div>
+
+    <% if (user && (isOwner || user.isAdmin)) { %>
+        <div class="actions">
+            <a class="button" href="/dish/<%= dish.id %>/edit"><%- icon('edit') %>Bearbeiten</a>
+            <% if (isOwner) { %>
+                <%- include('partials/delete-button', {action: '/dish/' + dish.id + '/delete', title: 'Rezept löschen?', text: '„' + dish.name + '“ wird endgültig gelöscht.', label: 'Rezept löschen'}) %>
+            <% } else { %>
+                <form action="/dish/<%= dish.id %>/assign" method="post">
+                    <button type="submit" class="button"><%- icon('user') %>Rezept übernehmen</button>
+                </form>
+            <% } %>
+        </div>
+    <% } %>
+</article>
+<%- include('partials/footer') %>

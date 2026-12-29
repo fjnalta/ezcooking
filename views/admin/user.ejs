@@ -1,0 +1,33 @@
+<%- include('../partials/header', {title: account.username}) %>
+<div class="form-page">
+    <div class="page-head">
+        <div class="title">
+            <a class="icon-button" href="/admin" aria-label="Zurück"><%- icon('back') %></a>
+            <h1><%= account.username %></h1>
+        </div>
+    </div>
+    <div class="stack">
+        <form class="card padded inline-form" action="/admin/users/<%= account.id %>/role" method="post">
+            <div class="field">
+                <label for="role">Berechtigung</label>
+                <select id="role" name="role">
+                    <option value="user"<%= account.role === 'user' ? ' selected' : '' %>>Benutzer</option>
+                    <option value="admin"<%= account.role === 'admin' ? ' selected' : '' %>>Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="button primary">Speichern</button>
+        </form>
+        <form class="card padded inline-form" action="/admin/users/<%= account.id %>/password" method="post">
+            <div class="field">
+                <label for="password">Neues Passwort</label>
+                <input type="password" id="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Mindestens 8 Zeichen" required>
+            </div>
+            <button type="submit" class="button primary">Setzen</button>
+        </form>
+        <div class="card padded stack">
+            <p class="soft">Die Rezepte bleiben erhalten, wenn das Konto gelöscht wird.</p>
+            <%- include('../partials/delete-button', {action: '/admin/users/' + account.id + '/delete', title: 'Konto löschen?', text: '„' + account.username + '“ wird endgültig gelöscht.', label: 'Konto löschen'}) %>
+        </div>
+    </div>
+</div>
+<%- include('../partials/footer') %>

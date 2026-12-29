@@ -1,0 +1,13 @@
+<%- include('partials/header', {title: 'Rezepte von ' + username}) %>
+<div class="page-head">
+    <div class="title">
+        <a class="icon-button" href="/browse" data-back aria-label="Zurück"><%- icon('back') %></a>
+        <h1>Rezepte von <%= username %></h1>
+    </div>
+</div>
+<% if (dishes.length) { %>
+    <%- include('partials/dish-cards', {dishes}) %>
+<% } else { %>
+    <div class="card empty"><h2>Noch keine Rezepte</h2></div>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('../partials/header', {title: category ? category.name : 'Neue Kategorie'}) %>
+<div class="narrow">
+    <div class="page-head">
+        <div class="title">
+            <a class="icon-button" href="/admin/categories" aria-label="Zurück"><%- icon('back') %></a>
+            <h1><%= category ? category.name : 'Neue Kategorie' %></h1>
+        </div>
+    </div>
+    <form class="card padded stack" action="/admin/categories<%= category ? '/' + category.id : '' %>" method="post" enctype="multipart/form-data">
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" value="<%= category ? category.name : '' %>" maxlength="255" required>
+        </div>
+        <%- include('../partials/image-field', {image: categoryImage(category && category.image_name, 'categories')}) %>
+        <div><button type="submit" class="button primary">Speichern</button></div>
+    </form>
+
+    <% if (category) { %>
+        <section class="section">
+            <div class="page-head">
+                <h2>Unterkategorien</h2>
+                <a class="button compact" href="/admin/categories/<%= category.id %>/subcategories/new"><%- icon('plus') %>Neu</a>
+            </div>
+            <% if (subCategories.length) { %>
+                <ul class="card rows">
+                    <% for (const subCategory of subCategories) { %>
+                        <li>
+                            <img class="thumb" src="<%= categoryImage(subCategory.image_name, 'subCategories') %>" alt="" loading="lazy">
+                            <a class="row-main" href="/admin/subcategories/<%= subCategory.id %>">
+                                <b><%= subCategory.name %></b>
+                                <span class="soft small"><%= subCategory.dishes %> <%= subCategory.dishes === 1 ? 'Rezept' : 'Rezepte' %></span>
+                            </a>
+                            <%- icon('forward') %>
+                        </li>
+                    <% } %>
+                </ul>
+            <% } else { %>
+                <p class="card empty">Rezepte werden Unterkategorien zugeordnet. Lege mindestens eine an.</p>
+                <div class="section">
+                    <%- include('../partials/delete-button', {action: '/admin/categories/' + category.id + '/delete', title: 'Kategorie löschen?', text: '„' + category.name + '“ wird endgültig gelöscht.', label: 'Kategorie löschen'}) %>
+                </div>
+            <% } %>
+        </section>
+    <% } %>
+</div>
+<%- include('../partials/footer') %>

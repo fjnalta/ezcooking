@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title><%= locals.title ? title + ' – ezCooking' : 'ezCooking' %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Rezepte sammeln, finden und nachkochen.">
+    <meta name="theme-color" content="#333333">
+    <meta name="color-scheme" content="light dark">
+
+    <!-- installation on the home screen, iOS uses the apple-* entries -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ezCooking">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+
+    <% if (locals.editor) { %>
+        <!-- read by the rich text editor for its style element, see lib/app.js -->
+        <meta name="trix-csp-nonce" content="<%= nonce %>">
+    <% } %>
+
+    <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/style.css">
+    <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Zum Inhalt springen</a>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="/" aria-label="ezCooking, Startseite">
+                <img src="/img/logo.svg" alt="" width="37" height="38">
+                <span><b>Ez</b>Cooking</span>
+            </a>
+            <% const current = (active) => active ? ' aria-current="page"' : ''; %>
+            <nav id="nav" aria-label="Hauptmenü">
+                <a href="/browse"<%- current(path === '/browse') %>><%- icon('book') %><span>Rezepte</span></a>
+                <a href="/category"<%- current(path.startsWith('/category')) %>><%- icon('grid') %><span>Kategorien</span></a>
+                <% if (user) { %>
+                    <a href="/dish"<%- current(path === '/dish') %>><%- icon('plus') %><span>Neues Rezept</span></a>
+                    <a href="/myDishes"<%- current(path.toLowerCase() === '/mydishes') %>><%- icon('pot') %><span>Meine Rezepte</span></a>
+                    <% if (user.isAdmin) { %>
+                        <a class="wide-only" href="/admin"<%- current(path.startsWith('/admin')) %>><%- icon('shield') %><span>Verwaltung</span></a>
+                    <% } %>
+                    <a href="/settings"<%- current(path.startsWith('/settings')) %>><%- icon('user') %><span><%= user.username %></span></a>
+                <% } else { %>
+                    <a class="labelled" href="/login"<%- current(path === '/login') %>><%- icon('user') %><span>Anmelden</span></a>
+                <% } %>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <% if (flash) { %>
+            <p class="flash <%= flash.type === 'error' ? 'form-error' : 'form-success' %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>"><%= flash.message %></p>
+        <% } %>

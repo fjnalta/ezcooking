@@ -1,0 +1,81 @@
+<% const selected = new Set(dish.categories.map((category) => category.subcategory_id)); %>
+<% const heading = dish.id ? 'Rezept bearbeiten' : 'Neues Rezept'; %>
+<%- include('partials/header', {title: heading, editor: true}) %>
+<div class="narrow">
+    <div class="page-head">
+        <div class="title">
+            <a class="icon-button" href="<%= dish.id ? '/dish/' + dish.id : '/myDishes' %>" aria-label="Zurück"><%- icon('back') %></a>
+            <h1><%= heading %></h1>
+        </div>
+    </div>
+    <form id="dish-form" class="stack" action="<%= dish.id ? '/dish/' + dish.id : '/dish' %>" method="post" enctype="multipart/form-data">
+        <section class="card padded stack">
+            <div class="field">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" value="<%= dish.name %>" maxlength="255" required>
+            </div>
+            <div class="field">
+                <label for="shortDescription">Kurzbeschreibung (optional)</label>
+                <input type="text" id="shortDescription" name="shortDescription" value="<%= dish.short_description.trim() %>" maxlength="255" placeholder="Für 4 Personen">
+            </div>
+            <div class="field">
+                <label for="duration">Zubereitungsdauer in Minuten</label>
+                <input type="number" id="duration" name="duration" value="<%= dish.duration %>" min="1" max="100000" step="1" inputmode="numeric" required>
+            </div>
+            <%- include('partials/image-field', {image: dishImage(dish.image_name)}) %>
+        </section>
+
+        <section class="card padded">
+            <fieldset>
+                <legend><h2>Kategorien</h2></legend>
+                <p class="soft small">Wähle mindestens eine aus.</p>
+                <br>
+                <% for (const category of categories.filter((c) => c.subCategories.length)) { %>
+                    <details class="category-group"<%= category.subCategories.some((s) => selected.has(s.id)) ? ' open' : '' %>>
+                        <summary><%= category.name %></summary>
+                        <div class="checks">
+                            <% for (const subCategory of category.subCategories) { %>
+                                <label><input type="checkbox" name="subCategories" value="<%= subCategory.id %>"<%= selected.has(subCategory.id) ? ' checked' : '' %>><%= subCategory.name %></label>
+                            <% } %>
+                        </div>
+                    </details>
+                <% } %>
+            </fieldset>
+        </section>
+
+        <section class="card padded">
+            <h2>Zutaten</h2>
+            <br>
+            <div id="ingredient-rows">
+                <% for (const ingredient of dish.ingredients) { %>
+                    <%- include('partials/ingredient-row', {ingredient, units}) %>
+                <% } %>
+            </div>
+            <button type="button" class="button" id="add-ingredient"><%- icon('plus') %>Zutat</button>
+            <template id="ingredient-template"><%- include('partials/ingredient-row', {ingredient: {name: '', count: '', unit_id: undefined}, units}) %></template>
+        </section>
+
+        <section class="card padded">
+            <h2 id="preparation-label">Zubereitung</h2>
+            <br>
+            <input type="hidden" id="preparation" name="preparation" value="<%= dish.preparation %>">
+            <trix-toolbar id="editor-toolbar">
+                <div class="toolbar">
+                    <button type="button" class="icon-button" data-trix-attribute="bold" data-trix-key="b" aria-label="Fett" title="Fett"><%- icon('bold') %></button>
+                    <button type="button" class="icon-button" data-trix-attribute="italic" data-trix-key="i" aria-label="Kursiv" title="Kursiv"><%- icon('italic') %></button>
+                    <button type="button" class="icon-button" data-trix-attribute="heading1" aria-label="Überschrift" title="Überschrift"><%- icon('heading') %></button>
+                    <button type="button" class="icon-button" data-trix-attribute="bullet" aria-label="Aufzählung" title="Aufzählung"><%- icon('bullets') %></button>
+                    <button type="button" class="icon-button" data-trix-attribute="number" aria-label="Nummerierte Liste" title="Nummerierte Liste"><%- icon('numbers') %></button>
+                    <button type="button" class="icon-button" data-trix-action="undo" data-trix-key="z" aria-label="Rückgängig" title="Rückgängig"><%- icon('undo') %></button>
+                    <button type="button" class="icon-button" data-trix-action="redo" data-trix-key="shift+z" aria-label="Wiederholen" title="Wiederholen"><%- icon('redo') %></button>
+                </div>
+            </trix-toolbar>
+            <trix-editor class="prose" input="preparation" toolbar="editor-toolbar" role="textbox" aria-multiline="true" aria-labelledby="preparation-label"></trix-editor>
+        </section>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <button type="submit" class="button primary wide">Speichern</button>
+    </form>
+</div>
+<script type="module" src="/js/dish-form.js"></script>
+<%- include('partials/footer') %>

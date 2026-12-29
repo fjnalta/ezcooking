@@ -1,0 +1,22 @@
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-home">
+                <a href="https://<%= about.homepage %>"><img src="/img/ezlife-logo.svg" alt="<%= about.homepage %>" width="86" height="80"></a>
+                <p><%= about.homepage %>, <%= about.postalCode %> <%= about.town %><br><%= about.country %></p>
+            </div>
+            <picture>
+                <source srcset="/img/ezlife-sloth-dark.svg" media="(prefers-color-scheme: dark)">
+                <img class="footer-sloth" src="/img/ezlife-sloth.svg" alt="" width="129" height="170">
+            </picture>
+        </div>
+        <div class="signature">
+            <div class="signature-inner">
+                <p>Created by <a href="https://<%= about.homepage %>/about"><%= about.name %></a></p>
+                <p>Designed by <a href="https://<%= about.homepage %>"><%= about.homepage %></a></p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
