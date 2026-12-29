@@ -1,5 +1,5 @@
 {
-  "name": "ezcooking",
+  "name": "ezchef",
   "version": "1.0.0",
   "description": "Recipe collection with user accounts, installable on the home screen",
   "main": "app.js",

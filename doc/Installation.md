@@ -62,7 +62,7 @@ shown for missing images.
 ## Home screen of the iPhone
 1. Open the app in Safari and tap the share symbol.
 2. Select "Zum Home-Bildschirm".
-3. Open ezCooking from the home screen and log in once, as the app does not share the login with Safari.
+3. Open ezChef from the home screen and log in once, as the app does not share the login with Safari.
 
 The iPhone has to reach the server, `localhost` only works on the computer itself. In the local network use
 `http://<name or ip of the computer>:3000`. Android only offers the installation via HTTPS.

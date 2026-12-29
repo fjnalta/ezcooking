@@ -1,7 +1,7 @@
 {
     "id": "/",
-    "name": "ezCooking",
-    "short_name": "ezCooking",
+    "name": "ezChef",
+    "short_name": "ezChef",
     "description": "Rezepte sammeln, finden und nachkochen.",
     "lang": "de",
     "start_url": "/",

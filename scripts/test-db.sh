@@ -27,10 +27,10 @@ else
 fi
 
 # the socket path has to be short
-printf 'CREATE DATABASE ezcooking_test;\n' >"$dir/init.sql"
+printf 'CREATE DATABASE ezchef_test;\n' >"$dir/init.sql"
 "$server" --no-defaults --datadir="$dir/data" --socket="$dir/s" --pid-file="$dir/pid" --bind-address=127.0.0.1 \
     --port="$port" --init-file="$dir/init.sql" >>"$dir/log" 2>&1 &
 pid=$!
 
-export TEST_DB_HOST=127.0.0.1 TEST_DB_PORT="$port" TEST_DB_USER=root TEST_DB_PASSWORD= TEST_DB_NAME=ezcooking_test
+export TEST_DB_HOST=127.0.0.1 TEST_DB_PORT="$port" TEST_DB_USER=root TEST_DB_PASSWORD= TEST_DB_NAME=ezchef_test
 "$@"

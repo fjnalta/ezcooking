@@ -12,7 +12,7 @@ const database = {
     port: Number(process.env.TEST_DB_PORT || 3306),
     user: process.env.TEST_DB_USER,
     password: process.env.TEST_DB_PASSWORD,
-    database: process.env.TEST_DB_NAME || 'ezcooking_test'
+    database: process.env.TEST_DB_NAME || 'ezchef_test'
 };
 if (!database.host || !/test/.test(database.database)) {
     throw new Error('Start the tests with "npm test". The name of the test database must contain "test", as it is emptied.');
@@ -63,7 +63,7 @@ const startApp = async () => {
     await connection.end();
     await migrate(database);
 
-    const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ezcooking-test-'));
+    const uploadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ezchef-test-'));
     const config = {
         env: {sessionSecret: 'test-secret', uploadDir: uploadDir},
         mysql: database,

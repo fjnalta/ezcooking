@@ -1,6 +1,6 @@
 <p align="center"><img src="public/img/logo.svg" alt="" width="140"></p>
 
-# ezCooking
+# ezChef
 
 Recipe collection with user accounts. The user interface is in German.
 

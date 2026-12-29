@@ -50,7 +50,7 @@ test('every login creates a new persistent and protected session cookie', async 
     assert.notEqual(client.cookie, before);
 
     const cookie = first.headers.get('set-cookie');
-    assert.match(cookie, /^ezcooking=.*Path=\/.*HttpOnly; SameSite=Lax/);
+    assert.match(cookie, /^ezchef=.*Path=\/.*HttpOnly; SameSite=Lax/);
     const days = (new Date(cookie.match(/Expires=([^;]+)/)[1]) - Date.now()) / 86400000;
     assert.ok(days > 179 && days <= 180, String(days));
 });
@@ -58,7 +58,7 @@ test('every login creates a new persistent and protected session cookie', async 
 test('via https a separate secure cookie is used', async () => {
     const client = app.client();
     const response = await client.request('POST', '/login', {username: 'remi', password: PASSWORD}, {'X-Forwarded-Proto': 'https'});
-    assert.match(response.headers.get('set-cookie'), /^__Host-ezcooking=.*Secure/);
+    assert.match(response.headers.get('set-cookie'), /^__Host-ezchef=.*Secure/);
     assert.equal((await client.request('GET', '/settings', undefined, {'X-Forwarded-Proto': 'https'})).status, 200);
 });
 
