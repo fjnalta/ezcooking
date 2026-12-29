@@ -3,17 +3,7 @@
     "appBaseUrl" : "<baseURL>",
     "webContentDir" : "public",
     "port" : 3000,
-    "sessionSecret" : "<secret>",
-    "keycloak" : {
-      "realm": "<keycloak-realm>",
-      "auth-server-url": "<keycloak-server-url/auth",
-      "ssl-required": "external",
-      "resource": "<keycloak-resource>",
-      "credentials" : {
-        "secret": "<keycloak-secret>"
-      },
-      "confidential-port" : 0
-    }
+    "sessionSecret" : "<secret>"
   },
   "mysql": {
     "host": "<mysql-host>",

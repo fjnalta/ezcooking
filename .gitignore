@@ -4,3 +4,4 @@ package-lock.json
 public/uploads/
 .sass-cache
 config.json
+public/search.json

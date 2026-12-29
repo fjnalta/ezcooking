@@ -55,6 +55,22 @@ app.use(keycloakMiddleware.checkLogin);
 // setup public router
 app.use('/', router);
 
+// handle errors of all routes
+app.use((err, req, res, next) => {
+    console.error(err);
+    if (res.headersSent) {
+        return next(err);
+    }
+    res.status(err.status || 500);
+    if (req.method !== 'GET') {
+        return res.end();
+    }
+    res.render('errors/serverError', {
+        session: res.auth,
+        runtime: config.runtime
+    });
+});
+
 // start server
 app.listen(config.env.port,function () {
     console.log('Server started at Port ' + config.env.port);

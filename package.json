@@ -4,7 +4,7 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js"
   },
   "repository": {
     "type": "git",
@@ -17,7 +17,6 @@
     "body-parser": "^1.19.0",
     "bootstrap": "^4.6.0",
     "bootstrap-select": "^1.13.18",
-    "busboy": "^0.2.14",
     "ejs": "^3.1.6",
     "express": "^4.17.1",
     "express-session": "^1.17.1",
@@ -25,13 +24,15 @@
     "jquery": "^3.5.1",
     "jsgrid": "^1.5.3",
     "keycloak-connect": "^12.0.3",
-    "multer": "^1.4.2",
-    "mysql": "^2.18.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
     "popper.js": "^1.14.7",
-    "promise-mysql": "^5.0.2",
     "request": "^2.88.0",
-    "summernote": "^0.8.18",
+    "summernote": "0.8.18",
     "tether": "^1.4.7",
     "typeahead.js": "^0.11.1"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
